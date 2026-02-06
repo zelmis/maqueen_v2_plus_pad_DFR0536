@@ -1,3 +1,12 @@
+/**
+ * ========================================
+ */
+/**
+ * KOD DLA PADA (DFR0536)
+ */
+/**
+ * ========================================
+ */
 // Przycisk A - Tryb TURBO
 input.onButtonPressed(Button.A, function () {
     radio.sendString("TURBO")
@@ -22,6 +31,9 @@ function vibrate (duration: number) {
 }
 let yAxis = 0
 let xAxis = 0
+// 0=wolny, 1=normalny, 2=turbo
+let currentSpeed = 1
+// Inicjalizacja
 radio.setGroup(1)
 basic.showIcon(IconNames.Happy)
 // Konfiguracja pinów przycisków jako wejścia z pull-up
@@ -37,14 +49,28 @@ basic.forever(function () {
     radio.sendValue("X", xAxis)
     basic.pause(20)
     radio.sendValue("Y", yAxis)
-    // Sprawdzanie przycisków C, D, E, F (aktywne LOW - 0 gdy wciśnięte)
+    // Przycisk C (P13) - Cykliczne przełączanie prędkości
     if (pins.digitalReadPin(DigitalPin.P13) == 0) {
-        radio.sendString("HORN")
-        basic.showIcon(IconNames.Surprised)
-        vibrate(200)
-        basic.pause(300)
+        currentSpeed = (currentSpeed + 1) % 3
+        if (currentSpeed == 0) {
+            radio.sendString("SPEED_SLOW")
+            // Slow
+            basic.showString("S")
+        } else if (currentSpeed == 1) {
+            radio.sendString("SPEED_NORMAL")
+            // Normal
+            basic.showString("N")
+        } else {
+            radio.sendString("SPEED_FAST")
+            // Fast
+            basic.showString("F")
+        }
+        vibrate(100)
+        // debounce
+        basic.pause(500)
         basic.showIcon(IconNames.Happy)
     }
+    // Przycisk D (P14) - Świetlny show
     if (pins.digitalReadPin(DigitalPin.P14) == 0) {
         radio.sendString("LIGHTS")
         basic.showIcon(IconNames.Heart)
@@ -54,6 +80,7 @@ basic.forever(function () {
         basic.pause(200)
         basic.showIcon(IconNames.Happy)
     }
+    // Przycisk E (P15) - Obrót 360
     if (pins.digitalReadPin(DigitalPin.P15) == 0) {
         radio.sendString("SPIN")
         basic.showIcon(IconNames.Target)
@@ -61,6 +88,7 @@ basic.forever(function () {
         basic.pause(200)
         basic.showIcon(IconNames.Happy)
     }
+    // Przycisk F (P16) - Stop awaryjny
     if (pins.digitalReadPin(DigitalPin.P16) == 0) {
         radio.sendString("EMERGENCY")
         basic.showIcon(IconNames.No)
